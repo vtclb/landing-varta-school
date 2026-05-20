@@ -74,7 +74,7 @@ export function Pricing({ selectedPackage = "top", onSelectPackage }: PricingPro
                   }}
                   aria-label={`Обрати пакет ${item.name}`}
                 >
-                  {item.cta} <ArrowRight size={18} />
+                  {active ? "Обрано для заявки" : item.cta} <ArrowRight size={18} />
                 </a>
               </motion.article>
             );
