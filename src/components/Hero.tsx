@@ -73,7 +73,7 @@ export function Hero() {
           <div className="hero-clean-photo__image">
             <SmartImage
               src={assets.heroGroup}
-              alt="Школярі на лазертагу під час активної програми"
+              alt="Лазертаг для школярів в Івано-Франківську"
               fallbackLabel="фото класу"
               loading="eager"
               fetchPriority="high"

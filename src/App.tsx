@@ -1,4 +1,5 @@
 import { BenefitsStrip } from "./components/BenefitsStrip";
+import { AboutClub } from "./components/AboutClub";
 import { Booking } from "./components/Booking";
 import { DayRoute } from "./components/DayRoute";
 import { FAQ } from "./components/FAQ";
@@ -52,9 +53,10 @@ export default function App() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  if (shotTarget === "territory") return <Territory />;
+  if (shotTarget === "territory") return <Territory onSelectInterest={setSelectedInterest} />;
   if (shotTarget === "booking") return <Booking selectedPackage={selectedPackage} selectedInterest={selectedInterest} />;
   if (shotTarget === "route") return <DayRoute />;
+  if (shotTarget === "about") return <AboutClub />;
   if (shotTarget === "benefits") return <BenefitsStrip />;
   if (shotTarget === "trust") return <Trust />;
   if (shotTarget === "pricing") return <Pricing selectedPackage={selectedPackage} onSelectPackage={setSelectedPackage} />;
@@ -70,9 +72,10 @@ export default function App() {
         <BenefitsStrip />
         <Pricing selectedPackage={selectedPackage} onSelectPackage={setSelectedPackage} />
         <DayRoute />
+        <AboutClub />
         <ProgramDetails />
         <OutgoingGames onSelectInterest={setSelectedInterest} />
-        <Territory />
+        <Territory onSelectInterest={setSelectedInterest} />
         <Trust />
         <FAQ />
         <Booking selectedPackage={selectedPackage} selectedInterest={selectedInterest} />

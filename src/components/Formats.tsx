@@ -11,11 +11,10 @@ export function Formats() {
         <div className="section-heading section-heading--split">
           <div>
             <p className="eyebrow">Програми</p>
-            <h2>Оберіть свій формат</h2>
+            <h2>Для яких подій</h2>
           </div>
           <p>
-            Три зрозумілі сценарії для школи, класу або дитячого свята. Деталі адаптуємо під
-            вік і кількість учасників.
+            Шкільний випускний, день народження, поїздка або завершення навчального року.
           </p>
         </div>
         <div className="format-grid">

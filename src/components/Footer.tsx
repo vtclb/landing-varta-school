@@ -15,7 +15,7 @@ export function Footer() {
             </a>
           ))}
         </nav>
-        <a href={contacts.phoneHref}>{contacts.phone}</a>
+        <a href={contacts.phoneHref}>Телефон: {contacts.phone}</a>
       </div>
     </footer>
   );

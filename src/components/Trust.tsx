@@ -1,5 +1,5 @@
-import { Quote, ShieldCheck } from "lucide-react";
-import { safety, trust } from "../data/content";
+import { ShieldCheck } from "lucide-react";
+import { safety } from "../data/content";
 import { assets } from "../data/assets";
 import { SmartImage } from "./SmartImage";
 import { Reveal } from "./motion/Reveal";
@@ -9,19 +9,18 @@ export function Trust() {
     <section className="quote-band" id="trust" aria-labelledby="trust-title">
       <div className="container quote-band__grid">
         <div className="quote-copy">
-          <p className="eyebrow">Важливо</p>
-          <h2 id="trust-title">Важливо для батьків і вчителів</h2>
-          <blockquote>
-            <Quote size={42} />
-            <p>{trust.quote}</p>
-            <cite>— {trust.quoteAuthor}</cite>
-          </blockquote>
+          <p className="eyebrow">Для батьків і вчителів</p>
+          <h2 id="trust-title">Коротко про безпеку, формат і бронювання</h2>
+          <p className="quote-copy__text">
+            Лазертаг без кульок і фарби. Перед грою проводимо інструктаж, а сценарій і темп можна
+            узгодити під клас.
+          </p>
         </div>
         <Reveal className="quote-player" delay={0.1}>
           <SmartImage
             src={assets.quotePlayer}
             alt="Школярі після активної лазертаг-програми"
-            fallbackLabel="реальні емоції"
+            fallbackLabel="учасники програми"
             loading="lazy"
             width={900}
             height={600}
