@@ -5,7 +5,7 @@ One-page advertising landing for laser tag graduation programs for 5-11 classes 
 ## Local Run
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run build
 ```
@@ -65,11 +65,16 @@ Analytics placeholders:
 src/lib/analytics.ts
 ```
 
-Current lead storage:
+## Booking
 
-```txt
-localStorage key: varta_school_leads
-```
+The `#booking` section uses `contacts.phoneHref` and displays the copyable number
+from `contacts.phone`. Selected package, price and outgoing-game indication remain
+visible. Other booking CTAs still link here.
+
+There is no online submission or booking confirmation. The page does not read,
+write or delete old `varta_school_leads` localStorage records. Phone clicks log
+`cta_click` with `action: "phone_click"` in the development-only analytics
+placeholder, not a lead or confirmed booking.
 
 ## Prices
 
@@ -114,16 +119,30 @@ Do not commit `dist`, `node_modules`, `test-results`, `reports`, `backstop_data`
 
 ```bash
 npm run build
+npm run lint
+npm run test:e2e
 npm run test:a11y -- --project=desktop-chrome
 npm run test:screenshots -- --project=desktop-chrome
 ```
+
+To check the published GitHub Pages build (PowerShell):
+
+```powershell
+$env:PLAYWRIGHT_BASE_URL = 'https://vtclb.github.io/landing-varta-school/'
+$env:PLAYWRIGHT_PRODUCTION = 'true'
+npm run test:e2e -- --workers=2
+```
+
+Tests cover desktop/mobile booking links, every package, outgoing-game selection,
+preservation of existing localStorage records, accessibility and screenshots.
+Production mode does not expect development-only analytics console messages.
 
 ## Before Production Launch
 
 - Prices: confirm 450 / 600 / 750 грн for `Стандарт`, `Топ`, and `Максимум`.
 - Phone: verify `050 188 20 03`.
 - Messengers: add real Telegram, Viber, WhatsApp, Instagram and/or Facebook links where needed.
-- Lead delivery: the form currently saves leads to `localStorage` under `varta_school_leads`; connect Telegram bot, Google Sheets, CRM, email, or webhook before paid traffic.
+- Booking: test the phone link and confirm the administrator answers this number; actual calls and bookings cannot be verified by browser tests.
 - Analytics: wire `src/lib/analytics.ts` to GA4, Meta Pixel, and Google Ads conversions after IDs are available.
 - Ads: add Google Ads conversions if Google Ads traffic will be used.
 - Domain: connect the production domain or keep GitHub Pages only for test deployment.

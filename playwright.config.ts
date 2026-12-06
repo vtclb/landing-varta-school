@@ -30,7 +30,7 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
+  webServer: process.env.PLAYWRIGHT_PRODUCTION === "true" ? undefined : {
     command: "npm run dev -- --host 127.0.0.1 --port 5183",
     url: baseURL,
     reuseExistingServer: true,

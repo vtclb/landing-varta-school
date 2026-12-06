@@ -6,10 +6,6 @@ function logEvent(name: string, payload: AnalyticsPayload = {}) {
   }
 }
 
-export function trackLeadSubmit(payload: AnalyticsPayload = {}) {
-  logEvent("lead_submit", payload);
-}
-
 export function trackCTAClick(payload: AnalyticsPayload = {}) {
   logEvent("cta_click", payload);
 }

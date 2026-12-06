@@ -85,6 +85,31 @@ body::before {
   margin-top: 0 !important;
 }
 
+.booking-call > p:not(.booking-phone-number) {
+  margin: 20px 16px;
+}
+
+.booking-call .button {
+  height: auto;
+  white-space: normal;
+  padding: 14px 18px;
+  text-align: center;
+  letter-spacing: 0;
+}
+
+.booking-call .button svg {
+  flex-shrink: 0;
+}
+
+.booking-call .booking-phone-number {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-align: center;
+  user-select: text;
+}
+
 .benefit-ribbon,
 .booking-section {
   background-image: url("../../public/assets/generated/dark-green-brush-band.svg") !important;

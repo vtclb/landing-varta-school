@@ -78,7 +78,7 @@ export function Hero() {
               loading="eager"
               fetchPriority="high"
               width={1600}
-              height={1229}
+              height={954}
             />
           </div>
           <div className="hero-clean-photo__caption">

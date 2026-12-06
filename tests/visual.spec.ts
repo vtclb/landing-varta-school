@@ -1,16 +1,17 @@
 import { expect, test } from "@playwright/test";
 
+const phoneHref = "tel:+380501882003";
+const phoneNumber = "050 188 20 03";
+const packages = [
+  { name: "Стандарт", price: "450 грн" },
+  { name: "Топ", price: "600 грн" },
+  { name: "Максимум", price: "750 грн" },
+];
+
 const shots = [
-  { name: "hero", path: "/" },
-  { name: "benefits", path: "/?shot=benefits" },
-  { name: "pricing", path: "/?shot=pricing" },
-  { name: "route", path: "/?shot=route" },
-  { name: "included", path: "/?shot=included" },
-  { name: "outgoing", path: "/?shot=outgoing" },
-  { name: "trust", path: "/?shot=trust" },
-  { name: "territory", path: "/?shot=territory" },
-  { name: "faq", path: "/?shot=faq" },
-  { name: "booking", path: "/?shot=booking" },
+  { name: "hero", path: "./" },
+  ...["benefits", "pricing", "route", "included", "outgoing", "trust", "territory", "faq", "booking"]
+    .map((name) => ({ name, path: `./?shot=${name}` })),
 ];
 
 test.describe("landing screenshots", () => {
@@ -27,56 +28,52 @@ test.describe("landing screenshots", () => {
   }
 });
 
-test("booking form stores selected package lead in localStorage", async ({ page }) => {
-  await page.goto("/");
-  await page.getByLabel("Обрати пакет Максимум").click();
-
-  const inputs = page.locator(".booking-form input");
-  await inputs.nth(0).fill("Тест Клас");
-  await inputs.nth(1).fill("0501882003");
-  await inputs.nth(2).fill("Ліцей 23, 9-Б");
-  await inputs.nth(3).fill("24");
-  await inputs.nth(4).fill("червень");
-  await page.locator(".booking-form textarea").fill("Тестова заявка");
-  await page.locator(".booking-form button[type=submit]").click();
-
-  await expect(page.locator(".success-state")).toBeVisible();
-
-  const leads = await page.evaluate(() => JSON.parse(localStorage.getItem("varta_school_leads") || "[]"));
-  expect(leads[0]).toMatchObject({
-    selectedPackage: {
-      id: "maximum",
-      name: "Максимум",
-      price: "750 грн",
-      duration: "~3 години",
-      minParticipants: "від 20 учасників",
-    },
-    name: "Тест Клас",
-    phone: "0501882003",
-    schoolClass: "Ліцей 23, 9-Б",
-    participants: "24",
-    date: "червень",
-    comment: "Тестова заявка",
-  });
+test("phone booking preserves packages and old storage without submitting a lead", async ({ page }) => {
+  const existing = '[{"id":"existing-record","name":"Test"}]';
+  const events: string[] = [];
+  page.on("console", (message) => events.push(message.text()));
+  await page.addInitScript((value) => {
+    localStorage.setItem("varta_school_leads", value);
+  }, existing);
+  await page.goto("./");
+  const booking = page.locator("#booking");
+  for (const item of packages) {
+    await page.getByLabel(`Обрати пакет ${item.name}`).click();
+    await expect(page).toHaveURL(/#booking$/);
+    await expect(booking.locator(".booking-package-summary")).toContainText(`${item.name} — ${item.price}`);
+  }
+  await expect(booking.locator("form, input, textarea, .success-state")).toHaveCount(0);
+  await expect(booking).not.toContainText("Дякуємо");
+  await expect(booking).toContainText("Зателефонуйте, щоб узгодити дату, кількість учасників та формат гри");
+  const phone = booking.getByRole("link", { name: "Зателефонувати для бронювання" });
+  await expect(phone).toBeVisible();
+  await expect(phone).toHaveAttribute("href", phoneHref);
+  await expect(booking.locator(".booking-phone-number")).toHaveText(phoneNumber);
+  await expect(booking.locator(".booking-phone-number")).toBeVisible();
+  await expect(booking.locator(".booking-phone-number")).toHaveCSS("user-select", "text");
+  // Exercise the real handler without launching the operating system's dialer.
+  await phone.evaluate((element) => element.addEventListener("click", (event) => event.preventDefault()));
+  await phone.click();
+  if (process.env.PLAYWRIGHT_PRODUCTION !== "true") {
+    expect(events.some((event) => event.includes("[analytics:cta_click]") && event.includes("phone_click"))).toBe(true);
+  }
+  expect(events.some((event) => /lead_submit|booking_confirmed/.test(event))).toBe(false);
+  expect(await page.evaluate(() => localStorage.getItem("varta_school_leads"))).toBe(existing);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("outgoing game CTA stores selected interest in booking lead", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: "Обговорити виїзну гру" }).click();
-  await expect(page.locator(".booking-package-summary")).toContainText("Виїзна гра на локації замовника");
-
-  const inputs = page.locator(".booking-form input");
-  await inputs.nth(0).fill("Виїзд Тест");
-  await inputs.nth(1).fill("0501882003");
-  await page.locator(".booking-form button[type=submit]").click();
-
-  const leads = await page.evaluate(() => JSON.parse(localStorage.getItem("varta_school_leads") || "[]"));
-  expect(leads[0]).toMatchObject({
-    selectedInterest: "outgoing-game",
-    selectedPackage: {
-      id: "top",
-      name: "Топ",
-      price: "600 грн",
-    },
-  });
+test("outgoing game indication and selected package remain in phone booking", async ({ page }) => {
+  await page.goto("./");
+  await page.getByLabel("Обрати пакет Максимум").click();
+  await page.getByRole("link", { name: "Обговорити виїзну гру", exact: true }).click();
+  await expect(page).toHaveURL(/#booking$/);
+  const summary = page.locator(".booking-package-summary");
+  await expect(summary).toContainText("Максимум — 750 грн");
+  await expect(summary).toContainText("Виїзна гра на локації замовника");
+  await page.getByRole("link", { name: "Обговорити виїзну гру →", exact: true }).click();
+  await expect(page).toHaveURL(/#booking$/);
+  await expect(summary).toContainText("Максимум — 750 грн");
+  await expect(summary).toContainText("Виїзна гра на локації замовника");
+  expect(await page.evaluate(() => localStorage.getItem("varta_school_leads"))).toBeNull();
+  await expect(page.locator("#booking form, #booking .success-state")).toHaveCount(0);
 });

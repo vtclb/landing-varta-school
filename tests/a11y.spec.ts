@@ -2,14 +2,15 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const pages = [
-  { name: "home", path: "/" },
-  { name: "booking", path: "/?shot=booking" },
+  { name: "home", path: "./" },
+  { name: "booking", path: "./?shot=booking" },
 ];
 
 test.describe("accessibility smoke checks", () => {
   for (const item of pages) {
     test(`${item.name} has no critical accessibility violations`, async ({ page }) => {
       await page.goto(item.path);
+      await expect(page.locator("#booking h2")).toBeAttached();
       await page.waitForLoadState("networkidle");
 
       const results = await new AxeBuilder({ page })
